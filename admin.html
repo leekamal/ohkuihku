@@ -20,7 +20,13 @@ label{display:block;font-size:.8rem;font-weight:600;margin-top:8px}
 input,select{width:100%;padding:9px;border:1px solid #cbbd93;border-radius:8px;font-size:1rem}
 .card button{padding:10px;background:#0b4a3a;border-color:#0b4a3a;color:#fff}
 #msg{margin-top:14px;font-weight:600}
+.on{box-shadow:0 0 0 3px #fff inset}
+#tools{display:none;margin-top:14px}
+#sum{margin:8px 0;font-weight:700;color:#ffd766}
+.step{display:flex;gap:6px}
+.card .step button{width:44px;margin:0;flex:none}
 </style>
+<link rel="stylesheet" href="raya.css">
 </head>
 <body>
 <main>
@@ -28,10 +34,15 @@ input,select{width:100%;padding:9px;border:1px solid #cbbd93;border-radius:8px;f
   <img src="logo.png" alt="Gerobok Mona" class="logo">
   <h1>Selamat Hari Raya</h1>
   <p>Urus tempahan kuih raya OhKuihku</p>
-  <button onclick="load('orders')">View Order</button>
-  <button onclick="load('menu')">Edit Menu</button>
+  <button id="t-orders" onclick="load('orders')">View Order</button>
+  <button id="t-menu" onclick="load('menu')">Edit Menu</button>
   <a class="sub" href="index.html">Order Page</a>
   <p id="msg" role="status"></p>
+  <div id="tools">
+    <input id="q" type="search" placeholder="Cari nama, kuih atau no. order" aria-label="Cari" oninput="filter()">
+    <select id="st" aria-label="Status" onchange="filter()"><option value="">Semua status</option><option>Baru</option><option>Selesai</option><option>Batal</option></select>
+    <p id="sum"></p>
+  </div>
   <div id="list"></div>
 </main>
 <script>
@@ -51,7 +62,8 @@ async function api(body) {
 async function load(v, note = '') {
   pin = pin || prompt('Masukkan PIN admin') || '';
   if (!pin) return;
-  view = v; $('list').innerHTML = ''; say('Memuatkan...');
+  view = v; ['orders', 'menu'].forEach(t => $('t-' + t).classList.toggle('on', t === v));
+  $('tools').style.display = 'none'; $('list').innerHTML = ''; say('Memuatkan...');
   try {
     data = (await api({ action: v })).list;
     say(note || (data.length ? '' : 'Tiada rekod lagi.'));
@@ -59,8 +71,24 @@ async function load(v, note = '') {
   } catch (e) { say(e.message); }
 }
 
-const field = (label, name, value, type = 'text') =>
-  `<label>${label}<input name="${name}" type="${type}" value="${esc(value)}" min="0" step="any"></label>`;
+const field = (label, name, value, type = 'text') => {
+  const input = `<input name="${name}" aria-label="${label}" type="${type}" value="${esc(value)}" min="0" step="any">`;
+  return `<label>${label}</label>` + (name === 'qty' || name === 'quota'
+    ? `<div class="step"><button type="button" onclick="bump(this,-1)">-</button>${input}<button type="button" onclick="bump(this,1)">+</button></div>` : input);
+};
+
+function bump(btn, delta) {
+  const el = btn.parentNode.querySelector('input');
+  el.value = Math.max(el.name === 'qty' ? 1 : 0, Number(el.value) + delta);
+}
+
+function filter() {
+  const q = $('q').value.toLowerCase(), st = view === 'orders' ? $('st').value : '';
+  data.forEach((d, i) => {
+    const text = [d.id, d.nama, d.telefon, d.item].join(' ').toLowerCase();
+    $('c' + i).hidden = !text.includes(q) || (st !== '' && d.status !== st);
+  });
+}
 
 function render() {
   if (view === 'orders') {
@@ -75,6 +103,10 @@ function render() {
       ${field('Nama kuih', 'item', m.item)}${field('Harga (RM)', 'price', m.price, 'number')}${field('Kuota sehari', 'quota', m.quota, 'number')}
       <button onclick="save(${i})">${m.row ? 'Simpan kuih' : 'Tambah kuih'}</button></div>`).join('');
   }
+  const orders = view === 'orders', baru = data.filter(o => o.status === 'Baru');
+  $('tools').style.display = 'block'; $('st').hidden = !orders;
+  $('sum').textContent = orders ? `${new Set(baru.map(o => o.id)).size} order baru, RM ${baru.reduce((t, o) => t + Number(o.total), 0).toFixed(2)}` : `${data.length} jenis kuih`;
+  filter();
 }
 
 async function save(i) {
