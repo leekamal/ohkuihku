@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OhKuihku Raya</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif}
+body{background:#0b4a3a;color:#fdf6e3;min-height:100vh}
+main{max-width:520px;margin:0 auto;padding:20px;text-align:center}
+.ketupat{display:flex;justify-content:space-around;height:90px}
+.ketupat i{width:2px;height:var(--h);background:#e9b949;position:relative}
+.ketupat i::after{content:"";position:absolute;top:100%;left:-15px;width:32px;height:32px;margin-top:6px;transform:rotate(45deg);border:2px solid #e9b949;background:repeating-conic-gradient(#7cb342 0 25%,#c5e1a5 0 50%) 0 0/16px 16px}
+.logo{width:110px;height:110px;border-radius:50%;background:#fff;border:4px solid #e9b949;margin:8px auto}
+h1{font-family:Georgia,serif;color:#e9b949;font-size:2rem}
+button,.sub{display:block;width:100%;padding:15px;margin-top:12px;border-radius:12px;border:2px solid #e9b949;background:#e9b949;color:#0b4a3a;font-size:1.05rem;font-weight:700;cursor:pointer;text-decoration:none}
+.sub{background:none;color:#e9b949;padding:10px;font-size:.95rem}
+.card{background:#fdf6e3;color:#1f2937;border-radius:12px;padding:12px;margin-top:12px;text-align:left}
+label{display:block;font-size:.8rem;font-weight:600;margin-top:8px}
+input,select{width:100%;padding:9px;border:1px solid #cbbd93;border-radius:8px;font-size:1rem}
+.card button{padding:10px;background:#0b4a3a;border-color:#0b4a3a;color:#fff}
+#msg{margin-top:14px;font-weight:600}
+</style>
+</head>
+<body>
+<main>
+  <div class="ketupat" aria-hidden="true"><i style="--h:30px"></i><i style="--h:10px"></i><i style="--h:10px"></i><i style="--h:30px"></i></div>
+  <img src="logo.png" alt="Gerobok Mona" class="logo">
+  <h1>Selamat Hari Raya</h1>
+  <p>Urus tempahan kuih raya OhKuihku</p>
+  <button onclick="load('orders')">View Order</button>
+  <button onclick="load('menu')">Edit Menu</button>
+  <a class="sub" href="index.html">Order Page</a>
+  <p id="msg" role="status"></p>
+  <div id="list"></div>
+</main>
+<script>
+const API_URL = 'PASTE_YOUR_EXEC_URL_HERE';
+let pin = '', data = [], view = '';
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const say = t => $('msg').textContent = t;
+
+async function api(body) {
+  const res = await fetch(API_URL, { method: 'POST', body: JSON.stringify({ ...body, pin }) });
+  const d = await res.json();
+  if (d.error || d.message) { if (d.error === 'PIN salah.') pin = ''; throw new Error(d.error || d.message); }
+  return d;
+}
+
+async function load(v, note = '') {
+  pin = pin || prompt('Masukkan PIN admin') || '';
+  if (!pin) return;
+  view = v; $('list').innerHTML = ''; say('Memuatkan...');
+  try {
+    data = (await api({ action: v })).list;
+    say(note || (data.length ? '' : 'Tiada rekod lagi.'));
+    render();
+  } catch (e) { say(e.message); }
+}
+
+const field = (label, name, value, type = 'text') =>
+  `<label>${label}<input name="${name}" type="${type}" value="${esc(value)}" min="0" step="any"></label>`;
+
+function render() {
+  if (view === 'orders') {
+    $('list').innerHTML = data.map((o, i) => `<div class="card" id="c${i}">
+      <b>${esc(o.id)}: ${esc(o.item)}</b><br><small>${esc(o.masa)}, RM ${Number(o.total).toFixed(2)}</small>
+      ${field('Nama', 'nama', o.nama)}${field('Telefon', 'telefon', o.telefon, 'tel')}${field('Kuantiti', 'qty', o.qty, 'number')}
+      <label>Status<select name="status">${['Baru', 'Selesai', 'Batal'].map(s => `<option ${s === o.status ? 'selected' : ''}>${s}</option>`).join('')}</select></label>
+      <button onclick="save(${i})">Simpan order</button></div>`).join('');
+  } else {
+    $('list').innerHTML = [...data, { item: '', price: '', quota: '' }].map((m, i) => `<div class="card" id="c${i}">
+      <b>${m.row ? esc(m.item) : 'Tambah kuih baru'}</b>
+      ${field('Nama kuih', 'item', m.item)}${field('Harga (RM)', 'price', m.price, 'number')}${field('Kuota sehari', 'quota', m.quota, 'number')}
+      <button onclick="save(${i})">${m.row ? 'Simpan kuih' : 'Tambah kuih'}</button></div>`).join('');
+  }
+}
+
+async function save(i) {
+  const values = {};
+  $('c' + i).querySelectorAll('input,select').forEach(el => values[el.name] = el.value.trim());
+  if (view === 'menu' && (values.price === '' || values.quota === '')) return alert('Isi harga dan kuota.');
+  const old = data[i] || { row: 0 };
+  const body = view === 'orders'
+    ? { action: 'saveOrder', row: old.row, id: old.id, item: old.item, ...values }
+    : { action: 'saveMenu', row: old.row, oldItem: old.item, ...values };
+  try { await api(body); load(view, 'Berjaya disimpan.'); }
+  catch (e) { alert(e.message); }
+}
+</script>
+</body>
+</html>
