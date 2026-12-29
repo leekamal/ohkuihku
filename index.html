@@ -464,6 +464,16 @@
             document.getElementById('custPhone').value = '';
             renderMenu();
             showMessage(res.message, 'success');
+            const lines = items.map(i => `- ${i.item} x ${i.qty}`).join('\n');
+const text = `Order baru ${res.orderId}\nNama: ${nama}\nTelefon: ${telefon}\n${lines}\nJumlah: RM ${res.grandTotal.toFixed(2)}\n\nCheck Gogglesheet atau button View Order`;
+const url = 'https://wa.me/60176312521?text=' + encodeURIComponent(text);
+
+const link = document.createElement('a');
+link.href = url;
+link.textContent = 'Tekan di sini jika WhatsApp tidak dibuka';
+link.style.display = 'block';
+document.getElementById('statusMsg').appendChild(link);
+window.location.href = url;
           } else {
             renderMenu();
             showMessage(res.message || 'Gagal menghantar order.', 'error');
