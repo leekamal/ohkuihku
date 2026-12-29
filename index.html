@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <base target="_top">
+  <meta charset="UTF-8">
+  <title>Tempahan Kuih</title>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --card: #ffffff;
+      --primary: #d97706;
+      --primary-dark: #b45309;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --success: #15803d;
+      --success-bg: #f0fdf4;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 40px;
+    }
+
+    .container {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 16px;
+      padding: 14px 12px;
+      background: var(--card);
+      border-radius: 14px;
+      border: 1px solid var(--border);
+    }
+
+    header h1 {
+      font-size: 1.35rem;
+      color: var(--primary-dark);
+      margin-bottom: 4px;
+    }
+
+    header p {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .alert {
+      display: none;
+      padding: 12px 14px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      font-size: 0.92rem;
+      line-height: 1.4;
+      border: 1px solid transparent;
+    }
+
+    .alert.show {
+      display: block;
+    }
+
+    .alert.error {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border-color: #fecaca;
+    }
+
+    .alert.success {
+      background: var(--success-bg);
+      color: var(--success);
+      border-color: #bbf7d0;
+    }
+
+    .section-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin: 14px 0 8px;
+      color: var(--text);
+    }
+
+    .menu-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .menu-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .menu-card.sold-out {
+      opacity: 0.72;
+      background: #fafafa;
+    }
+
+    .item-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .item-name {
+      font-weight: 700;
+      font-size: 1rem;
+      margin-bottom: 3px;
+    }
+
+    .item-meta {
+      font-size: 0.85rem;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .badge.full {
+      background: #fee2e2;
+      color: var(--danger);
+    }
+
+    .qty-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .qty-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+
+    .qty-btn:active {
+      background: #f3f4f6;
+    }
+
+    .qty-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .qty-val {
+      min-width: 24px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .summary-card, .form-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 14px;
+    }
+
+    .total-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .total-amount {
+      color: var(--primary-dark);
+      font-size: 1.25rem;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 1rem;
+      outline: none;
+    }
+
+    .form-group input:focus {
+      border-color: var(--primary);
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 13px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .submit-btn:active {
+      background: var(--primary-dark);
+    }
+
+    .submit-btn:disabled {
+      background: #9ca3af;
+      cursor: not-allowed;
+    }
+
+    .loading {
+      text-align: center;
+      color: var(--muted);
+      padding: 24px 0;
+      font-size: 0.95rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Tempahan Kuih Hari Ini</h1>
+      <p>Pilih kuantiti &amp; hantar order terus dari telefon</p>
+    </header>
+
+    <div id="statusMsg" class="alert" role="alert"></div>
+
+    <div class="section-title">Menu &amp; Baki Hari Ini</div>
+    <div id="menuContainer" class="menu-list">
+      <div class="loading">Memuatkan menu...</div>
+    </div>
+
+    <div class="summary-card">
+      <div class="total-row">
+        <span>Jumlah Keseluruhan</span>
+        <span class="total-amount" id="grandTotal">RM 0.00</span>
+      </div>
+    </div>
+
+    <div class="form-card">
+      <div class="section-title" style="margin-top:0;">Maklumat Pelanggan</div>
+      <div class="form-group">
+        <label for="custName">Nama</label>
+        <input type="text" id="custName" placeholder="Contoh: Ali bin Abu" autocomplete="name">
+      </div>
+      <div class="form-group">
+        <label for="custPhone">No. Telefon</label>
+        <input type="tel" id="custPhone" placeholder="Contoh: 0123456789" autocomplete="tel">
+      </div>
+      <button id="submitBtn" class="submit-btn" onclick="submitOrder()">Hantar Order</button>
+    </div>
+  </div>
+
+  <script>
+
+  const API_URL = 'https://script.google.com/macros/s/AKfycbx5DesDZiNRYC8_E8eDU4OhBLVCM2H-2g6Y0pyGmIYMr5sNhWv3QUX8CoGggQu_-0_VPg/exec';
+
+  // Stands in for google.script.run, so your existing code works unchanged
+  const google = { script: { get run() {
+    let ok = () => {}, fail = () => {};
+    const call = (options) => fetch(API_URL, options)
+      .then(r => r.json())
+      .then(d => { if (d.error) throw new Error(d.error); ok(d); })
+      .catch(e => fail(e));
+    const run = {
+      withSuccessHandler(f) { ok = f; return run; },
+      withFailureHandler(f) { fail = f; return run; },
+      getMenuData() { call(); },
+      submitOrder(p) { call({ method: 'POST', body: JSON.stringify(p) }); }
+    };
+    return run;
+  } } };
+
+    let menuData = [];
+    let cart = {}; // { itemName: qty }
+
+    function showMessage(text, type) {
+      const box = document.getElementById('statusMsg');
+      box.textContent = text;
+      box.className = 'alert show ' + type;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function clearMessage() {
+      const box = document.getElementById('statusMsg');
+      box.textContent = '';
+      box.className = 'alert';
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function loadMenu() {
+      google.script.run
+        .withSuccessHandler(function(data) {
+          menuData = data || [];
+          renderMenu();
+        })
+        .withFailureHandler(function(err) {
+          document.getElementById('menuContainer').innerHTML =
+            '<div class="loading">Gagal memuatkan menu.</div>';
+          showMessage(err.message || 'Ralat memuatkan menu.', 'error');
+        })
+        .getMenuData();
+    }
+
+    function renderMenu() {
+      const container = document.getElementById('menuContainer');
+      if (!menuData.length) {
+        container.innerHTML = '<div class="loading">Tiada menu buat masa ini.</div>';
+        return;
+      }
+
+      container.innerHTML = menuData.map((m, idx) => {
+        const currentQty = Math.min(cart[m.item] || 0, m.remaining);
+        cart[m.item] = currentQty;
+
+        const isFull = m.remaining <= 0;
+        const badgeHtml = isFull
+          ? '<span class="badge full">Penuh</span>'
+          : `<span class="badge">Baki: ${m.remaining}</span>`;
+
+        return `
+          <div class="menu-card ${isFull ? 'sold-out' : ''}">
+            <div class="item-info">
+              <div class="item-name">${escapeHtml(m.item)}</div>
+              <div class="item-meta">
+                <span>RM ${Number(m.price).toFixed(2)}</span>
+                ${badgeHtml}
+              </div>
+            </div>
+            <div class="qty-controls">
+              <button class="qty-btn" onclick="changeQty(${idx}, -1)" ${isFull || currentQty <= 0 ? 'disabled' : ''}>-</button>
+              <span class="qty-val">${currentQty}</span>
+              <button class="qty-btn" onclick="changeQty(${idx}, 1)" ${isFull || currentQty >= m.remaining ? 'disabled' : ''}>+</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      updateTotal();
+    }
+
+    function changeQty(index, delta) {
+      const item = menuData[index];
+      if (!item) return;
+
+      const current = cart[item.item] || 0;
+      const next = current + delta;
+
+      if (next < 0 || next > item.remaining) return;
+
+      cart[item.item] = next;
+      clearMessage();
+      renderMenu();
+    }
+
+    function updateTotal() {
+      let total = 0;
+      menuData.forEach(m => {
+        const qty = cart[m.item] || 0;
+        total += qty * Number(m.price);
+      });
+      document.getElementById('grandTotal').textContent = 'RM ' + total.toFixed(2);
+    }
+
+    function submitOrder() {
+      clearMessage();
+
+      const nama = document.getElementById('custName').value.trim();
+      const telefon = document.getElementById('custPhone').value.trim();
+
+      const items = [];
+      menuData.forEach(m => {
+        const qty = cart[m.item] || 0;
+        if (qty > 0) {
+          items.push({ item: m.item, qty: qty });
+        }
+      });
+
+      if (items.length === 0) {
+        showMessage('Sila pilih sekurang-kurangnya satu kuih terlebih dahulu.', 'error');
+        return;
+      }
+
+      if (!nama || !telefon) {
+        showMessage('Sila isi Nama dan No. Telefon anda.', 'error');
+        return;
+      }
+
+      const btn = document.getElementById('submitBtn');
+      btn.disabled = true;
+      btn.textContent = 'Menghantar...';
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          btn.disabled = false;
+          btn.textContent = 'Hantar Order';
+
+          if (res.menu) {
+            menuData = res.menu;
+          }
+
+          if (res.success) {
+            cart = {};
+            document.getElementById('custName').value = '';
+            document.getElementById('custPhone').value = '';
+            renderMenu();
+            showMessage(res.message, 'success');
+          } else {
+            renderMenu();
+            showMessage(res.message || 'Gagal menghantar order.', 'error');
+          }
+        })
+        .withFailureHandler(function(err) {
+          btn.disabled = false;
+          btn.textContent = 'Hantar Order';
+          showMessage('Ralat sambungan: ' + (err.message || err), 'error');
+        })
+        .submitOrder({
+          nama: nama,
+          telefon: telefon,
+          items: items
+        });
+    }
+
+    // Mula muat menu apabila halaman dibuka
+    loadMenu();
+  </script>
+</body>
+</html>
