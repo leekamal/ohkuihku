@@ -40,13 +40,13 @@ input,select{width:100%;padding:9px;border:1px solid #cbbd93;border-radius:8px;f
   <p id="msg" role="status"></p>
   <div id="tools">
     <input id="q" type="search" placeholder="Cari nama, kuih atau no. order" aria-label="Cari" oninput="filter()">
-    <select id="st" aria-label="Status" onchange="filter()"><option value="">Semua status</option><option>Baru</option><option>Selesai</option><option>Batal</option></select>
+    <select id="st" aria-label="Status" onchange="filter()"><option value="">Semua status</option><option>Belum Bayar</option><option>Deposit</option><option>Selesai Bayar</option><option>Batal</option><option>Selesai C.O.D</option></select>
     <p id="sum"></p>
   </div>
   <div id="list"></div>
 </main>
 <script>
-const API_URL = 'https://script.google.com/macros/s/AKfycbx5DesDZiNRYC8_E8eDU4OhBLVCM2H-2g6Y0pyGmIYMr5sNhWv3QUX8CoGggQu_-0_VPg/exec';
+const API_URL = 'PASTE_YOUR_EXEC_URL_HERE';
 let pin = '', data = [], view = '';
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
@@ -95,7 +95,7 @@ function render() {
     $('list').innerHTML = data.map((o, i) => `<div class="card" id="c${i}">
       <b>${esc(o.id)}: ${esc(o.item)}</b><br><small>${esc(o.masa)}, RM ${Number(o.total).toFixed(2)}</small>
       ${field('Nama', 'nama', o.nama)}${field('Telefon', 'telefon', o.telefon, 'tel')}${field('Kuantiti', 'qty', o.qty, 'number')}
-      <label>Status<select name="status">${['Baru', 'Selesai', 'Batal'].map(s => `<option ${s === o.status ? 'selected' : ''}>${s}</option>`).join('')}</select></label>
+      <label>Status<select name="status">${['Belum Bayar', 'Deposit', 'Selesai Bayar', 'Batal', 'Selesai C.O.D'].map(s => `<option ${s === o.status ? 'selected' : ''}>${s}</option>`).join('')}</select></label>
       <button onclick="save(${i})">Simpan order</button></div>`).join('');
   } else {
     $('list').innerHTML = [...data, { item: '', price: '', quota: '' }].map((m, i) => `<div class="card" id="c${i}">
@@ -103,9 +103,9 @@ function render() {
       ${field('Nama kuih', 'item', m.item)}${field('Harga (RM)', 'price', m.price, 'number')}${field('Kuota sehari', 'quota', m.quota, 'number')}
       <button onclick="save(${i})">${m.row ? 'Simpan kuih' : 'Tambah kuih'}</button></div>`).join('');
   }
-  const orders = view === 'orders', baru = data.filter(o => o.status === 'Baru');
+  const orders = view === 'orders', baru = data.filter(o => o.status === 'Belum Bayar');
   $('tools').style.display = 'block'; $('st').hidden = !orders;
-  $('sum').textContent = orders ? `${new Set(baru.map(o => o.id)).size} order baru, RM ${baru.reduce((t, o) => t + Number(o.total), 0).toFixed(2)}` : `${data.length} jenis kuih`;
+  $('sum').textContent = orders ? `${new Set(baru.map(o => o.id)).size} order belum bayar, RM ${baru.reduce((t, o) => t + Number(o.total), 0).toFixed(2)}` : `${data.length} jenis kuih`;
   filter();
 }
 
